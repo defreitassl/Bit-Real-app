@@ -1,0 +1,17 @@
+export const colors = {
+  background: '#EAF7ED',
+  primaryGreen: '#083F32',
+  darkGreen: '#083F32',
+  green: '#0E8F59',
+  orange: '#F7931A',
+  positive: '#0E8F59',
+  negative: '#C2412D',
+  card: '#FFFFFF',
+  text: '#10251F',
+  muted: '#60756A',
+  border: '#D7E8DC',
+  surfaceAlt: '#F5FBF6',
+  primarySoft: '#D9F2E1',
+  danger: '#FFB4AB',
+  chartPositive: '#57D58D',
+};
