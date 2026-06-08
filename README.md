@@ -1,20 +1,60 @@
 # BitReal
 
-Mini app React Native com Expo para consultar cotacoes de cryptos em reais,
-visualizar historico de preco e converter valores em BRL para crypto.
+BitReal e um mini app React Native criado com Expo para consultar cotacoes de
+cryptomoedas em reais. O app busca dados da CoinGecko, exibe preco atual,
+variacao em 24h, historico de preco e converte um valor em BRL para a crypto
+selecionada.
+
+O projeto foi organizado para ser facil de ler em um teste tecnico: a tela fica
+em `screens`, componentes visuais ficam em `components`, chamadas externas ficam
+em `services`, regras de conversao e formatacao ficam em `utils`, e os tipos
+compartilhados ficam em `types`.
 
 ## Funcionalidades
 
-- Busca as principais cryptos por market cap usando a API publica da CoinGecko.
+- Consulta as principais cryptos por market cap usando a CoinGecko Free API.
 - Exibe preco atual em BRL, variacao das ultimas 24h e horario de atualizacao.
-- Converte automaticamente um valor em R$ para a crypto selecionada.
-- Para Bitcoin, tambem mostra o valor convertido em sats.
-- Exibe grafico historico de preco em BRL nos periodos 7D e 30D.
-- Lista outras cryptos e permite selecionar outra moeda para atualizar preco,
-  grafico e conversao.
-- Permite atualizar os dados pelo botao "Atualizar" e por pull-to-refresh.
+- Permite informar um valor em reais e ver a conversao para a moeda selecionada.
+- Para Bitcoin, tambem exibe a conversao em sats.
+- Mostra grafico historico de preco em BRL nos periodos 7D e 30D.
+- Lista outras cryptos e permite trocar a moeda principal.
+- Atualiza os dados pelo botao "Atualizar" e por pull-to-refresh.
 
-## Como rodar
+## Tecnologias
+
+- React Native
+- Expo
+- TypeScript
+- CoinGecko Free API
+- `react-native-chart-kit`
+- `react-native-svg`
+
+## Pre-requisitos
+
+Antes de rodar o projeto, instale:
+
+- Node.js LTS
+- npm
+- Expo Go no celular, caso queira testar em um dispositivo fisico
+
+Opcionalmente, para rodar em emulador:
+
+- Android Studio com um emulador Android configurado
+- Xcode, se estiver em macOS e quiser rodar no simulador iOS
+
+## Como executar do zero
+
+Clone o repositorio:
+
+```bash
+git clone <url-do-repositorio>
+```
+
+Entre na pasta do projeto:
+
+```bash
+cd Bit-Real-app
+```
 
 Instale as dependencias:
 
@@ -22,16 +62,20 @@ Instale as dependencias:
 npm install
 ```
 
-Inicie o Expo:
+Inicie o servidor do Expo:
 
 ```bash
 npm start
 ```
 
-Depois, use o QR Code no Expo Go ou escolha uma das opcoes exibidas no terminal
-para abrir no Android, iOS ou web.
+Depois escolha uma das opcoes:
 
-## Scripts
+- Celular fisico: escaneie o QR Code no terminal usando o Expo Go.
+- Android: pressione `a` no terminal para abrir no emulador Android.
+- iOS: pressione `i` no terminal para abrir no simulador iOS.
+- Web: pressione `w` no terminal para abrir no navegador.
+
+## Scripts disponiveis
 
 ```bash
 npm start
@@ -40,52 +84,106 @@ npm run ios
 npm run web
 ```
 
-## Estrutura de pastas
-
-```text
-src/
-  components/        Componentes visuais reutilizaveis da tela
-  constants/         Cores principais do app
-  hooks/             Hook de carregamento e estado de mercado
-  screens/           Tela principal
-  services/          Chamadas para APIs externas
-  types/             Tipos TypeScript compartilhados
-  utils/             Formatadores e calculos puros
-```
-
-## API usada
-
-O app usa a CoinGecko Free API:
-
-- `GET /coins/markets?vs_currency=brl&order=market_cap_desc&per_page=10&page=1&sparkline=false&price_change_percentage=24h`
-- `GET /coins/{id}/market_chart?vs_currency=brl&days=7`
-- `GET /coins/{id}/market_chart?vs_currency=brl&days=30`
-
-As chamadas ficam centralizadas em `src/services/coingeckoApi.ts`, incluindo
-mensagens amigaveis para rate limit `429`, indisponibilidade do servidor
-`500/502/503/504` e falhas de conexao.
-
-## Decisao de arquitetura
-
-O `App.tsx` apenas renderiza a `HomeScreen`. A tela principal orquestra o fluxo
-de UI e usa `useCryptoMarket` para carregar moedas, historico, periodo
-selecionado, moeda selecionada, refresh e estados de erro/loading.
-
-Componentes como `PriceCard`, `CurrencyInput`, `ConversionResult`,
-`PriceChart` e `CoinList` recebem props claras e nao fazem chamadas de API. Os
-formatadores e calculos ficam em `src/utils`, o que facilita manutencao e testes
-futuros sem acoplar regras de negocio aos componentes visuais.
-
-## Rate limits
-
-A CoinGecko Free API pode aplicar rate limit em momentos de muitas requisicoes.
-Se o app retornar uma mensagem de limite atingido, aguarde alguns minutos e
-tente atualizar novamente.
-
 ## Validacao
 
 Para checar os tipos TypeScript:
 
 ```bash
 npx tsc --noEmit
+```
+
+## Estrutura do projeto
+
+```text
+.
+├── App.tsx
+├── index.ts
+├── src/
+│   ├── components/
+│   │   ├── Header.tsx
+│   │   ├── PriceCard.tsx
+│   │   ├── CurrencyInput.tsx
+│   │   ├── ConversionResult.tsx
+│   │   ├── PriceChart.tsx
+│   │   ├── CoinList.tsx
+│   │   ├── CoinListItem.tsx
+│   │   ├── LoadingState.tsx
+│   │   └── ErrorState.tsx
+│   ├── constants/
+│   │   └── colors.ts
+│   ├── hooks/
+│   │   └── useCryptoMarket.ts
+│   ├── screens/
+│   │   └── HomeScreen.tsx
+│   ├── services/
+│   │   └── coingeckoApi.ts
+│   ├── types/
+│   │   └── crypto.ts
+│   └── utils/
+│       ├── calculations.ts
+│       └── formatters.ts
+├── package.json
+└── tsconfig.json
+```
+
+## Papel de cada pasta
+
+- `App.tsx`: ponto de entrada visual. Renderiza a `HomeScreen`.
+- `src/screens`: telas completas da aplicacao.
+- `src/components`: componentes pequenos e reutilizaveis, sem chamadas de API.
+- `src/hooks`: hooks com estado e regras de carregamento de dados.
+- `src/services`: integracao com APIs externas.
+- `src/utils`: funcoes puras de formatacao e calculo.
+- `src/types`: interfaces e tipos TypeScript compartilhados.
+- `src/constants`: valores fixos usados pela UI, como cores.
+
+## API usada
+
+O app usa os endpoints publicos da CoinGecko:
+
+```text
+GET /coins/markets?vs_currency=brl&order=market_cap_desc&per_page=10&page=1&sparkline=false&price_change_percentage=24h
+GET /coins/{id}/market_chart?vs_currency=brl&days=7
+GET /coins/{id}/market_chart?vs_currency=brl&days=30
+```
+
+As chamadas ficam centralizadas em `src/services/coingeckoApi.ts`. O service
+trata erros HTTP comuns e retorna mensagens amigaveis para:
+
+- `429`: limite de requisicoes atingido.
+- `500`, `502`, `503`, `504`: servidor indisponivel.
+- Falhas de rede: internet indisponivel ou erro de conexao.
+
+## Decisao de arquitetura
+
+A `HomeScreen` orquestra a tela principal e delega o carregamento de mercado ao
+hook `useCryptoMarket`. Esse hook controla lista de moedas, moeda selecionada,
+periodo do grafico, dados historicos, refresh, loading e erros.
+
+Os componentes visuais recebem props claras e nao conhecem detalhes da API. Isso
+mantem a interface mais simples de manter e evita que regras de negocio fiquem
+espalhadas pela UI.
+
+As funcoes de `utils` protegem conversoes contra valores vazios, `NaN` e divisao
+por zero, alem de padronizar exibicao de moeda, porcentagem, horario e sats.
+
+## Observacao sobre rate limit
+
+A CoinGecko Free API pode limitar requisicoes em momentos de uso intenso. Se o
+app exibir uma mensagem de limite atingido, aguarde alguns minutos e tente
+atualizar novamente.
+
+## Solucao de problemas
+
+Se o app nao abrir no celular, confirme que o dispositivo esta na mesma rede do
+computador e que o Expo Go esta atualizado.
+
+Se o emulador Android nao abrir, inicie o emulador pelo Android Studio antes de
+rodar `npm run android`.
+
+Se aparecer erro de dependencias, remova `node_modules` e instale novamente:
+
+```bash
+rm -rf node_modules
+npm install
 ```
